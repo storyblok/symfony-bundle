@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 use Storyblok\Api\AssetsApi;
 use Storyblok\Api\AssetsApiInterface;
 use Storyblok\Api\Resolver\ResolverInterface;
+use Storyblok\Api\Resolver\StoryResolver;
 use Storyblok\Api\StoriesResolvedApi;
 use Storyblok\Api\StoryblokClientInterface;
 use Storyblok\Bundle\Cdn\CdnUrlGenerator;
@@ -237,6 +238,8 @@ final class StoryblokExtensionTest extends TestCase
         );
 
         self::assertTrue($builder->hasAlias(ResolverInterface::class));
+        self::assertSame(StoryResolver::class, (string) $builder->getAlias(ResolverInterface::class));
+        self::assertTrue($builder->hasDefinition(StoryResolver::class));
         self::assertTrue($builder->hasDefinition(StoriesResolvedApi::class));
     }
 
@@ -261,6 +264,8 @@ final class StoryblokExtensionTest extends TestCase
         );
 
         self::assertTrue($builder->hasAlias(ResolverInterface::class));
+        self::assertSame(StoryResolver::class, (string) $builder->getAlias(ResolverInterface::class));
+        self::assertTrue($builder->hasDefinition(StoryResolver::class));
         self::assertTrue($builder->hasDefinition(StoriesResolvedApi::class));
     }
 

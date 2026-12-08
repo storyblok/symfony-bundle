@@ -118,12 +118,12 @@ final class StoryblokExtension extends Extension
                 '$version' => $container->getParameter('storyblok_api.version'),
             ]);
 
-            $resolver = new Definition(StoryResolver::class);
+            $container->setDefinition(StoryResolver::class, new Definition(StoryResolver::class));
             $container->setAlias(ResolverInterface::class, StoryResolver::class);
 
             $resolvedStoriesApi = new Definition(StoriesResolvedApi::class, [
                 '$storiesApi' => $storiesApi,
-                '$resolver' => $resolver,
+                '$resolver' => new Reference(StoryResolver::class),
                 '$resolveRelations' => true === $config['auto_resolve_relations'],
                 '$resolveLinks' => true === $config['auto_resolve_links'],
             ]);
