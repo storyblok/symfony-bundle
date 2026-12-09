@@ -15,10 +15,12 @@ declare(strict_types=1);
 namespace Storyblok\Bundle\Tests\Unit\DependencyInjection;
 
 use Matthias\SymfonyConfigTest\PhpUnit\ConfigurationTestCaseTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Storyblok\Bundle\DependencyInjection\Configuration;
 use Storyblok\Bundle\Tests\Util\FakerTrait;
+use Symfony\Component\Config\Definition\Processor;
 
 final class ConfigurationTest extends TestCase
 {
@@ -83,6 +85,9 @@ final class ConfigurationTest extends TestCase
             'auto_resolve_relations' => $autoResolveRelations,
             'auto_resolve_links' => $autoResolveLinks,
             'blocks_template_path' => $templatePath,
+            'live_preview' => [
+                'enabled' => false,
+            ],
             'controller' => [
                 'ascending_redirect_fallback' => false,
                 'cache' => [
@@ -133,6 +138,9 @@ final class ConfigurationTest extends TestCase
             'auto_resolve_relations' => false,
             'auto_resolve_links' => false,
             'blocks_template_path' => 'blocks',
+            'live_preview' => [
+                'enabled' => false,
+            ],
             'controller' => [
                 'ascending_redirect_fallback' => false,
                 'cache' => [
@@ -203,6 +211,9 @@ final class ConfigurationTest extends TestCase
             'auto_resolve_relations' => false,
             'auto_resolve_links' => false,
             'blocks_template_path' => 'blocks',
+            'live_preview' => [
+                'enabled' => false,
+            ],
             'controller' => [
                 'ascending_redirect_fallback' => false,
                 'cache' => [
@@ -250,6 +261,9 @@ final class ConfigurationTest extends TestCase
             'auto_resolve_relations' => false,
             'auto_resolve_links' => false,
             'blocks_template_path' => 'blocks',
+            'live_preview' => [
+                'enabled' => false,
+            ],
             'controller' => [
                 'ascending_redirect_fallback' => false,
                 'cache' => [
@@ -297,6 +311,9 @@ final class ConfigurationTest extends TestCase
             'auto_resolve_relations' => false,
             'auto_resolve_links' => false,
             'blocks_template_path' => 'blocks',
+            'live_preview' => [
+                'enabled' => false,
+            ],
             'controller' => [
                 'ascending_redirect_fallback' => false,
                 'cache' => [
@@ -344,6 +361,9 @@ final class ConfigurationTest extends TestCase
             'auto_resolve_relations' => false,
             'auto_resolve_links' => false,
             'blocks_template_path' => 'blocks',
+            'live_preview' => [
+                'enabled' => false,
+            ],
             'controller' => [
                 'ascending_redirect_fallback' => false,
                 'cache' => [
@@ -408,6 +428,9 @@ final class ConfigurationTest extends TestCase
             'auto_resolve_relations' => false,
             'auto_resolve_links' => false,
             'blocks_template_path' => 'blocks',
+            'live_preview' => [
+                'enabled' => false,
+            ],
             'controller' => [
                 'ascending_redirect_fallback' => false,
                 'cache' => [
@@ -455,6 +478,9 @@ final class ConfigurationTest extends TestCase
             'auto_resolve_relations' => false,
             'auto_resolve_links' => false,
             'blocks_template_path' => 'blocks',
+            'live_preview' => [
+                'enabled' => false,
+            ],
             'controller' => [
                 'ascending_redirect_fallback' => false,
                 'cache' => [
@@ -502,6 +528,9 @@ final class ConfigurationTest extends TestCase
             'auto_resolve_relations' => false,
             'auto_resolve_links' => false,
             'blocks_template_path' => 'blocks',
+            'live_preview' => [
+                'enabled' => false,
+            ],
             'controller' => [
                 'ascending_redirect_fallback' => false,
                 'cache' => [
@@ -575,6 +604,9 @@ final class ConfigurationTest extends TestCase
             'auto_resolve_relations' => false,
             'auto_resolve_links' => false,
             'blocks_template_path' => 'blocks',
+            'live_preview' => [
+                'enabled' => false,
+            ],
             'controller' => [
                 'ascending_redirect_fallback' => false,
                 'cache' => [
@@ -624,6 +656,9 @@ final class ConfigurationTest extends TestCase
             'auto_resolve_relations' => false,
             'auto_resolve_links' => false,
             'blocks_template_path' => 'blocks',
+            'live_preview' => [
+                'enabled' => false,
+            ],
             'controller' => [
                 'ascending_redirect_fallback' => false,
                 'cache' => [
@@ -648,6 +683,28 @@ final class ConfigurationTest extends TestCase
                 ],
             ],
         ]);
+    }
+
+    #[DataProvider('livePreviewEnabledValues')]
+    #[Test]
+    public function livePreviewCanBeEnabled(mixed $value): void
+    {
+        $faker = self::faker();
+
+        $config = (new Processor())->processConfiguration(new Configuration(), [
+            ['base_uri' => $faker->url(), 'token' => $faker->uuid(), 'live_preview' => $value],
+        ]);
+
+        self::assertSame(['enabled' => true], $config['live_preview']);
+    }
+
+    /**
+     * @return iterable<string, array{mixed}>
+     */
+    public static function livePreviewEnabledValues(): iterable
+    {
+        yield 'true' => [true];
+        yield 'array' => [['enabled' => true]];
     }
 
     protected function getConfiguration(): Configuration

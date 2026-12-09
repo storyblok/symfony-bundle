@@ -85,8 +85,17 @@ final class LiveEditorExtensionTest extends TestCase
     public function includeStoryblokBridgeWithVersionDraft(): void
     {
         self::assertSame(
-            self::expectedBridge('/bundles/storyblok/storyblok-live-preview.js'),
+            self::expectedBridge('/bundles/storyblok/storyblok-live-preview.js', '{"livePreview":false}'),
             (new LiveEditorExtension())->includeStoryblokBridge(self::twig()),
+        );
+    }
+
+    #[Test]
+    public function includeStoryblokBridgeWithLivePreview(): void
+    {
+        self::assertSame(
+            self::expectedBridge('/bundles/storyblok/storyblok-live-preview.js', '{"livePreview":true}'),
+            (new LiveEditorExtension('draft', livePreview: true))->includeStoryblokBridge(self::twig()),
         );
     }
 
@@ -100,7 +109,7 @@ final class LiveEditorExtensionTest extends TestCase
         ]));
 
         self::assertSame(
-            self::expectedBridge('/app/bundles/storyblok/storyblok-live-preview.js'),
+            self::expectedBridge('/app/bundles/storyblok/storyblok-live-preview.js', '{"livePreview":false}'),
             (new LiveEditorExtension('draft', $requestStack))->includeStoryblokBridge(self::twig()),
         );
     }
@@ -113,14 +122,14 @@ final class LiveEditorExtensionTest extends TestCase
         return new Environment($loader);
     }
 
-    private static function expectedBridge(string $path): string
+    private static function expectedBridge(string $path, string $options): string
     {
         $url = \sprintf('%s?v=%s', $path, hash_file('xxh3', __DIR__.'/../../../public/storyblok-live-preview.js'));
 
         return <<<HTML
             <script type="module">
                     if (new URLSearchParams(window.location.search).has('_storyblok')) {
-                        import("{$url}").then(({ startStoryblokPreview }) => startStoryblokPreview())
+                        import("{$url}").then(({ startStoryblokPreview }) => startStoryblokPreview({$options}))
                     }
                 </script>
             HTML;

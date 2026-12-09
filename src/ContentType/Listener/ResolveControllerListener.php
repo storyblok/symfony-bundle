@@ -27,6 +27,7 @@ use Storyblok\Bundle\ContentType\Exception\ContentTypeControllerNotFoundExceptio
 use Storyblok\Bundle\ContentType\Exception\InvalidStoryException;
 use Storyblok\Bundle\ContentType\Exception\StoryNotFoundException;
 use Storyblok\Bundle\ContentType\UnicodeSlug;
+use Storyblok\Bundle\LivePreview\LivePreview;
 use Storyblok\Bundle\Routing\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -43,6 +44,7 @@ final readonly class ResolveControllerListener
         private ContentTypeStorageInterface $storage,
         private LoggerInterface $logger,
         private string $version,
+        private ?LivePreview $livePreview = null,
     ) {
     }
 
@@ -126,6 +128,10 @@ final readonly class ResolveControllerListener
             } catch (ClientExceptionInterface) {
                 throw new StoryNotFoundException(\sprintf('Story with slug "%s" not found.', $slug));
             }
+        }
+
+        if (null !== $this->livePreview && null !== $posted = $this->livePreview->postedStory($request)) {
+            $story = $this->livePreview->merge($story, $posted, $response, $definition);
         }
 
         try {

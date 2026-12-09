@@ -29,6 +29,7 @@ use Storyblok\Bundle\ContentType\ContentTypeStorage;
 use Storyblok\Bundle\ContentType\Exception\InvalidStoryException;
 use Storyblok\Bundle\ContentType\Exception\StoryNotFoundException;
 use Storyblok\Bundle\ContentType\Listener\ResolveControllerListener;
+use Storyblok\Bundle\LivePreview\LivePreview;
 use Storyblok\Bundle\Routing\Route;
 use Storyblok\Bundle\Tests\Double\ContentType\FailingContentType;
 use Storyblok\Bundle\Tests\Double\ContentType\SampleContentType;
@@ -90,6 +91,70 @@ final class ResolveControllerListenerTest extends TestCase
         self::assertSame(SampleController::class, $event->getController()::class);
         self::assertSame(SampleContentType::class, $request->attributes->get('_storyblok_content_type'));
         self::assertNotNull($storage->getContentType());
+    }
+
+    #[DataProvider('livePreviewCases')]
+    #[Test]
+    public function resolvesControllerWithThePostedStoryOfALivePreviewRequest(?LivePreview $livePreview, string $method, string $expectedPublishedAt): void
+    {
+        $api = self::createStub(StoriesApiInterface::class);
+        $api->method('bySlug')
+            ->willReturn(new StoryResponse([
+                'story' => [
+                    'id' => 1,
+                    'content' => [
+                        'component' => SampleContentType::type(),
+                    ],
+                    'default_full_slug' => 'home',
+                    'full_slug' => 'home',
+                    'published_at' => '2020-01-01T10:00:00+00:00',
+                ],
+                'cv' => 0,
+                'rels' => [],
+                'links' => [],
+            ]));
+
+        $container = new Container();
+        $container->set(SampleController::class, new SampleController());
+
+        $registry = new ContentTypeControllerRegistry();
+        $registry->add(new ContentTypeControllerDefinition(SampleController::class, SampleContentType::class, 'sample_content_type'));
+
+        $storage = new ContentTypeStorage();
+
+        $listener = new ResolveControllerListener($api, $container, $registry, $storage, new NullLogger(), 'draft', $livePreview);
+
+        $request = Request::create('/home?_storyblok=1&_storyblok_c=page&_storyblok_tk[space_id]=1', $method, content: \json_encode([
+            'story' => [
+                'id' => 1,
+                'content' => [
+                    'component' => SampleContentType::type(),
+                ],
+                'published_at' => '2026-12-08T10:00:00+00:00',
+            ],
+        ], \JSON_THROW_ON_ERROR));
+        $request->headers->set('Content-Type', 'application/json');
+        $request->attributes->set('_route', Route::CONTENT_TYPE);
+        $request->attributes->set('_route_params', ['slug' => 'home']);
+
+        $listener(new ControllerEvent(
+            TestKernel::create([], self::class, static fn () => ''),
+            static fn () => '',
+            $request,
+            KernelInterface::MAIN_REQUEST,
+        ));
+
+        self::assertSame($expectedPublishedAt, $storage->getContentType()?->publishedAt()->format(\DATE_ATOM));
+    }
+
+    /**
+     * @return iterable<string, array{?LivePreview, string, string}>
+     */
+    public static function livePreviewCases(): iterable
+    {
+        yield 'live preview enabled, live preview request' => [new LivePreview('draft'), 'POST', '2026-12-08T10:00:00+00:00'];
+        yield 'live preview enabled, normal request' => [new LivePreview('draft'), 'GET', '2020-01-01T10:00:00+00:00'];
+        yield 'live preview disabled, live preview request' => [null, 'POST', '2020-01-01T10:00:00+00:00'];
     }
 
     #[Test]

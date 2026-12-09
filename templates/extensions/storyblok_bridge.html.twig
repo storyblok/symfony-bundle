@@ -2,7 +2,7 @@
     {%- set json_flags = constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_HEX_TAG') -%}
     <script type="module">
         if (new URLSearchParams(window.location.search).has('_storyblok')) {
-            import({{ script_url|json_encode(json_flags)|raw }}).then(({ startStoryblokPreview }) => startStoryblokPreview())
+            import({{ script_url|json_encode(json_flags)|raw }}).then(({ startStoryblokPreview }) => startStoryblokPreview({{ options|json_encode(json_flags)|raw }}))
         }
     </script>
 {%- endif -%}
