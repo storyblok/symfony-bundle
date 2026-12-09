@@ -35,6 +35,7 @@ final class LiveEditorExtension extends AbstractExtension
     public function __construct(
         string $version = 'draft',
         private ?RequestStack $requestStack = null,
+        private bool $livePreview = false,
     ) {
         $this->version = Version::from($version);
     }
@@ -62,6 +63,9 @@ final class LiveEditorExtension extends AbstractExtension
         return $twig->render('@Storyblok/extensions/storyblok_bridge.html.twig', [
             'version' => $this->version,
             'script_url' => $this->scriptUrl(),
+            'options' => [
+                'livePreview' => $this->livePreview,
+            ],
         ]);
     }
 

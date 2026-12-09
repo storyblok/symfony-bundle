@@ -980,6 +980,33 @@ With this in place, components are “highlightable” in the Live Editor — cl
 
 ![Live Editor Example](docs/live-editor.webp)
 
+4. **Update the page while editing (optional)**
+
+By default, the page reloads when the story is saved. With `live_preview`, the page updates on each change in the
+Visual Editor, before the story is saved:
+
+```yaml
+# config/packages/storyblok.yaml
+storyblok:
+    version: draft
+    live_preview: true
+```
+
+On each change, the browser posts the story to the URL of the page. The bundle renders the page with the posted story
+instead of the saved one, and the browser morphs the new `<body>` into the page with
+[`@storyblok/live-preview`](https://www.npmjs.com/package/@storyblok/live-preview). Your content types, controllers and
+templates don't need any change.
+
+- Only requests from the Visual Editor are rendered with the posted story: a `POST` with the `_storyblok` query
+  parameters, an `application/json` body, and no cross-site `Sec-Fetch-Site` header. It only applies when `version` is
+  `draft`.
+- The posted story comes from the browser. Use it only to render the page, never for IDs, permissions or anything else
+  the server relies on.
+- With `auto_resolve_relations` or `auto_resolve_links`, references in the posted story are resolved with the relations
+  and links of the saved story. A reference that was added in the editor but not saved yet is resolved after the next
+  save.
+- Elements with a `data-preserve-state` attribute keep their DOM, for example a JavaScript widget.
+
 ### Helpers
 
 The `Storyblok\Bundle\Util\ValueObjectTrait` provides utility methods for mapping raw Storyblok data arrays into strong PHP value objects, enums, and domain models. These helpers reduce boilerplate code and improve readability in DTO constructors or factory methods.

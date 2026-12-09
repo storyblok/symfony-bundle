@@ -40,6 +40,7 @@ use Storyblok\Bundle\Controller\CdnController;
 use Storyblok\Bundle\Controller\WebhookController;
 use Storyblok\Bundle\DataCollector\StoryblokCollector;
 use Storyblok\Bundle\Listener\UpdateProfilerListener;
+use Storyblok\Bundle\LivePreview\LivePreview;
 use Storyblok\Bundle\Tiptap\DefaultEditorBuilder;
 use Storyblok\Bundle\Tiptap\EditorBuilderInterface;
 use Storyblok\Bundle\Twig\BlockExtension;
@@ -141,10 +142,13 @@ return static function (ContainerConfigurator $container): void {
                 'priority' => -255,
             ])
 
+        ->set(LivePreview::class)
+
         ->set(ResolveControllerListener::class)
             ->args([
                 '$container' => tagged_locator('storyblok.content_type.controller'),
                 '$version' => param('storyblok_api.version'),
+                '$livePreview' => service(LivePreview::class)->nullOnInvalid(),
             ])
             ->tag('kernel.event_listener', [
                 'priority' => 0,

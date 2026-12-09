@@ -41,11 +41,13 @@ use Storyblok\Bundle\Controller\CdnController;
 use Storyblok\Bundle\DataCollector\CdnCollector;
 use Storyblok\Bundle\DataCollector\StoryblokCollector;
 use Storyblok\Bundle\Listener\UpdateProfilerListener;
+use Storyblok\Bundle\LivePreview\LivePreview;
 use Storyblok\Bundle\Maker\MakeStoryblokBlock;
 use Storyblok\Bundle\Maker\SchemaMapper;
 use Storyblok\Bundle\Maker\Storyblok\ComponentProviderInterface;
 use Storyblok\Bundle\Maker\Storyblok\ManagementApiComponentProvider;
 use Storyblok\Bundle\Twig\CdnExtension;
+use Storyblok\Bundle\Twig\LiveEditorExtension;
 use Storyblok\Bundle\Webhook\Handler\WebhookHandlerInterface;
 use Storyblok\ManagementApi\Endpoints\ComponentApi;
 use Storyblok\ManagementApi\ManagementApiClient;
@@ -53,6 +55,7 @@ use Symfony\Bundle\MakerBundle\Maker\AbstractMaker;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
@@ -135,6 +138,20 @@ final class StoryblokExtension extends Extension
         if (false === $config['controller']['ascending_redirect_fallback']) {
             $container->removeDefinition(StoryNotFoundExceptionListener::class);
         }
+
+        if (true === $config['live_preview']['enabled']) {
+            $container->getDefinition(LivePreview::class)->setArguments([
+                '$version' => $container->getParameter('storyblok_api.version'),
+                '$resolver' => new Reference(ResolverInterface::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                '$resolveRelations' => true === $config['auto_resolve_relations'],
+                '$resolveLinks' => true === $config['auto_resolve_links'],
+            ]);
+        } else {
+            $container->removeDefinition(LivePreview::class);
+        }
+
+        $container->getDefinition(LiveEditorExtension::class)
+            ->setArgument('$livePreview', true === $config['live_preview']['enabled']);
 
         $storage = $container->getDefinition(GlobalCachingListener::class);
         $storage->setArguments([

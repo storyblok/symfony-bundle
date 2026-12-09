@@ -36,8 +36,10 @@ use Storyblok\Bundle\DataCollector\CdnCollector;
 use Storyblok\Bundle\DataCollector\StoryblokCollector;
 use Storyblok\Bundle\DependencyInjection\StoryblokExtension;
 use Storyblok\Bundle\Listener\UpdateProfilerListener;
+use Storyblok\Bundle\LivePreview\LivePreview;
 use Storyblok\Bundle\Tests\Util\FakerTrait;
 use Storyblok\Bundle\Twig\CdnExtension;
+use Storyblok\Bundle\Twig\LiveEditorExtension;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpClient\TraceableHttpClient;
 
@@ -267,6 +269,51 @@ final class StoryblokExtensionTest extends TestCase
         self::assertSame(StoryResolver::class, (string) $builder->getAlias(ResolverInterface::class));
         self::assertTrue($builder->hasDefinition(StoryResolver::class));
         self::assertTrue($builder->hasDefinition(StoriesResolvedApi::class));
+    }
+
+    #[Test]
+    public function loadWithoutLivePreviewWillRemoveTheServiceDefinition(): void
+    {
+        $faker = self::faker();
+
+        $extension = new StoryblokExtension();
+        $builder = new ContainerBuilder();
+        $builder->setParameter('kernel.debug', $faker->boolean());
+
+        $extension->load([
+            ['base_uri' => $faker->url()],
+            ['token' => $faker->uuid()],
+        ], $builder);
+
+        self::assertFalse($builder->hasDefinition(LivePreview::class));
+        self::assertFalse($builder->getDefinition(LiveEditorExtension::class)->getArgument('$livePreview'));
+    }
+
+    #[Test]
+    public function loadWithLivePreviewWillConfigureTheServiceDefinition(): void
+    {
+        $faker = self::faker();
+
+        $extension = new StoryblokExtension();
+        $builder = new ContainerBuilder();
+        $builder->setParameter('kernel.debug', $faker->boolean());
+
+        $extension->load([
+            ['base_uri' => $faker->url()],
+            ['token' => $faker->uuid()],
+            ['version' => 'draft'],
+            ['auto_resolve_relations' => true],
+            ['live_preview' => true],
+        ], $builder);
+
+        self::assertTrue($builder->hasDefinition(LivePreview::class));
+
+        $definition = $builder->getDefinition(LivePreview::class);
+        self::assertSame('draft', $definition->getArgument('$version'));
+        self::assertSame(ResolverInterface::class, (string) $definition->getArgument('$resolver'));
+        self::assertTrue($definition->getArgument('$resolveRelations'));
+        self::assertFalse($definition->getArgument('$resolveLinks'));
+        self::assertTrue($builder->getDefinition(LiveEditorExtension::class)->getArgument('$livePreview'));
     }
 
     #[Test]
