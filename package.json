@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "description": "Builds public/storyblok-live-preview.js. Only needed to update the build, not to use the bundle.",
+  "type": "module",
+  "scripts": {
+    "build": "node assets/live-preview/build.mjs"
+  },
+  "devDependencies": {
+    "@storyblok/live-preview": "0.12.0",
+    "esbuild": "0.28.2"
+  }
+}

@@ -19,8 +19,11 @@ use PHPUnit\Framework\TestCase;
 use Storyblok\Bundle\Tests\Double\Block\EditableBlock;
 use Storyblok\Bundle\Tests\Util\FakerTrait;
 use Storyblok\Bundle\Twig\LiveEditorExtension;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
+use function Safe\hash_file;
 use function Safe\json_encode;
 
 final class LiveEditorExtensionTest extends TestCase
@@ -81,23 +84,45 @@ final class LiveEditorExtensionTest extends TestCase
     #[Test]
     public function includeStoryblokBridgeWithVersionDraft(): void
     {
+        self::assertSame(
+            self::expectedBridge('/bundles/storyblok/storyblok-live-preview.js'),
+            (new LiveEditorExtension())->includeStoryblokBridge(self::twig()),
+        );
+    }
+
+    #[Test]
+    public function includeStoryblokBridgeUsesTheBasePathOfTheRequest(): void
+    {
+        $requestStack = new RequestStack();
+        $requestStack->push(Request::create('http://localhost/app/index.php/home', server: [
+            'SCRIPT_FILENAME' => '/var/www/app/index.php',
+            'SCRIPT_NAME' => '/app/index.php',
+        ]));
+
+        self::assertSame(
+            self::expectedBridge('/app/bundles/storyblok/storyblok-live-preview.js'),
+            (new LiveEditorExtension('draft', $requestStack))->includeStoryblokBridge(self::twig()),
+        );
+    }
+
+    private static function twig(): Environment
+    {
         $loader = new FilesystemLoader();
         $loader->setPaths(__DIR__.'/../../../templates', 'Storyblok');
 
-        $twig = new Environment($loader);
+        return new Environment($loader);
+    }
 
-        self::assertSame(<<<'HTML'
-<script src="https://app.storyblok.com/f/storyblok-v2-latest.js" async onload="initialize()" type="text/javascript"></script>
-    <script>
-        function initialize() {
-            const {StoryblokBridge} = window
-            const storyblokInstance = new StoryblokBridge()
+    private static function expectedBridge(string $path): string
+    {
+        $url = \sprintf('%s?v=%s', $path, hash_file('xxh3', __DIR__.'/../../../public/storyblok-live-preview.js'));
 
-            storyblokInstance.on(['published', 'change'], () => {
-                window.location.reload()
-            })
-        }
-    </script>
-HTML, (new LiveEditorExtension())->includeStoryblokBridge($twig));
+        return <<<HTML
+            <script type="module">
+                    if (new URLSearchParams(window.location.search).has('_storyblok')) {
+                        import("{$url}").then(({ startStoryblokPreview }) => startStoryblokPreview())
+                    }
+                </script>
+            HTML;
     }
 }

@@ -16,17 +16,26 @@ namespace Storyblok\Bundle\Twig;
 
 use Storyblok\Api\Domain\Value\Dto\Version;
 use Storyblok\Bundle\Editable\EditableInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Twig\Environment;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
+use function Safe\hash_file;
 
 final class LiveEditorExtension extends AbstractExtension
 {
+    /**
+     * The build of @storyblok/live-preview in public/, served by the
+     * application after "assets:install".
+     */
+    public const string SCRIPT_PATH = 'bundles/storyblok/storyblok-live-preview.js';
     private Version $version;
 
-    public function __construct(string $version = 'draft')
-    {
+    public function __construct(
+        string $version = 'draft',
+        private ?RequestStack $requestStack = null,
+    ) {
         $this->version = Version::from($version);
     }
 
@@ -46,8 +55,13 @@ final class LiveEditorExtension extends AbstractExtension
 
     public function includeStoryblokBridge(Environment $twig): string
     {
+        if (!Version::Draft->equals($this->version)) {
+            return '';
+        }
+
         return $twig->render('@Storyblok/extensions/storyblok_bridge.html.twig', [
             'version' => $this->version,
+            'script_url' => $this->scriptUrl(),
         ]);
     }
 
@@ -70,5 +84,16 @@ final class LiveEditorExtension extends AbstractExtension
         return $twig->render('@Storyblok/extensions/storyblok_attributes.html.twig', [
             'editable' => $editable->editable(),
         ]);
+    }
+
+    /**
+     * The "v" query parameter changes when the bundle ships a new build, so
+     * that browsers don't use a cached copy of the previous one.
+     */
+    private function scriptUrl(): string
+    {
+        $basePath = $this->requestStack?->getMainRequest()?->getBasePath() ?? '';
+
+        return \sprintf('%s/%s?v=%s', $basePath, self::SCRIPT_PATH, hash_file('xxh3', __DIR__.'/../../public/storyblok-live-preview.js'));
     }
 }

@@ -920,6 +920,9 @@ In your `base.html.twig` layout, include the Storyblok JavaScript bridge:
 ```
 
 This script is responsible for detecting editable components on the page and opening the Live Editor when clicked.
+It reloads the page when the story is saved or published. It is served from the bundle's `public/` directory, so it
+needs `bin/console assets:install`, which Symfony Flex runs after each `composer install` and `composer update`.
+Outside the Visual Editor, it doesn't load anything.
 
 2. **Make your block classes “editable”**
 
