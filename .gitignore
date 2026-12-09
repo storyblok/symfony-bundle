@@ -13,3 +13,6 @@
 # Build artifacts
 /.build/
 /var/
+
+# Node.js (only used to build public/storyblok-live-preview.js)
+/node_modules/

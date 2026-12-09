@@ -195,6 +195,7 @@ return static function (ContainerConfigurator $container): void {
         ->set(LiveEditorExtension::class)
             ->args([
                 '$version' => param('storyblok_api.version'),
+                '$requestStack' => service('request_stack')->nullOnInvalid(),
             ])
             ->tag('twig.extension')
 
