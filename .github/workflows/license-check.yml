@@ -3,8 +3,7 @@ name: License Check
 on:
     push:
         branches:
-            - main
-            - develop
+            - 1.x
         paths:
             - 'composer.lock'
             - 'composer.json'
