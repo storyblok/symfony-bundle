@@ -21,6 +21,7 @@ use Storyblok\Api\AssetsApiInterface;
 use Storyblok\Api\Resolver\ResolverInterface;
 use Storyblok\Api\StoriesResolvedApi;
 use Storyblok\Api\StoryblokClientInterface;
+use Storyblok\Bundle\Block\BlockRegistry;
 use Storyblok\Bundle\Cdn\CdnUrlGenerator;
 use Storyblok\Bundle\Cdn\CdnUrlGeneratorInterface;
 use Storyblok\Bundle\Cdn\Download\AssetDownloader;
@@ -109,6 +110,24 @@ final class StoryblokExtensionTest extends TestCase
 
         self::assertFalse($builder->hasParameter('storyblok_api.management_token'));
         self::assertFalse($builder->hasParameter('storyblok_api.space_id'));
+    }
+
+    #[Test]
+    public function loadRegistersBlockRegistryAsPublicService(): void
+    {
+        $faker = self::faker();
+
+        $extension = new StoryblokExtension();
+        $builder = new ContainerBuilder();
+        $builder->setParameter('kernel.debug', true);
+
+        $extension->load([
+            ['base_uri' => $faker->url()],
+            ['token' => $faker->uuid()],
+        ], $builder);
+
+        // StoryblokBundle::boot() fetches the registry from the compiled container
+        self::assertTrue($builder->getDefinition(BlockRegistry::class)->isPublic());
     }
 
     #[Test]
