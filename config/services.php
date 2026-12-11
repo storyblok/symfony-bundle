@@ -185,6 +185,7 @@ return static function (ContainerConfigurator $container): void {
             ->alias(EditorBuilderInterface::class, DefaultEditorBuilder::class)
 
         ->set(BlockRegistry::class)
+            ->public()
 
         ->set(BlockExtension::class)
             ->tag('twig.extension')
