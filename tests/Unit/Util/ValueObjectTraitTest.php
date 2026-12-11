@@ -59,7 +59,6 @@ final class ValueObjectTraitTest extends TestCase
 
         $result = $class::Blocks($values, 'blocks');
 
-        self::assertIsArray($result);
         self::assertCount(1, $result);
         self::assertInstanceOf(SampleBlock::class, $result[0]);
     }

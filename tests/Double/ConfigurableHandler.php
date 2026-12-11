@@ -17,7 +17,7 @@ namespace Storyblok\Bundle\Tests\Double;
 use Storyblok\Bundle\Webhook\Event;
 use Storyblok\Bundle\Webhook\Handler\WebhookHandlerInterface;
 
-final class ConfigurableHandler implements WebhookHandlerInterface
+final readonly class ConfigurableHandler implements WebhookHandlerInterface
 {
     public function __construct(
         private bool $supported,

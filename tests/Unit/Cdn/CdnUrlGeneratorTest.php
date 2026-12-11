@@ -235,12 +235,10 @@ final class CdnUrlGeneratorTest extends TestCase
             ->method('generate')
             ->with(
                 Route::CDN,
-                self::callback(static function (array $params): bool {
-                    return \is_string($params['id'])
-                        && 16 === \strlen($params['id'])
-                        && 'document' === $params['filename']
-                        && 'pdf' === $params['extension'];
-                }),
+                self::callback(static fn(array $params): bool => \is_string($params['id'])
+                    && 16 === \strlen($params['id'])
+                    && 'document' === $params['filename']
+                    && 'pdf' === $params['extension']),
                 UrlGeneratorInterface::ABSOLUTE_URL,
             )
             ->willReturn('https://example.com/f/abc123/document.pdf');

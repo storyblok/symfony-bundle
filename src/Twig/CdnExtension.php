@@ -25,7 +25,7 @@ use Twig\TwigFunction;
 final class CdnExtension extends AbstractExtension
 {
     public function __construct(
-        private CdnUrlGeneratorInterface $urlGenerator,
+        private readonly CdnUrlGeneratorInterface $urlGenerator,
     ) {
     }
 

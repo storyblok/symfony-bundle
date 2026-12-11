@@ -23,7 +23,7 @@ use Twig\TwigFunction;
 
 final class LiveEditorExtension extends AbstractExtension
 {
-    private Version $version;
+    private readonly Version $version;
 
     public function __construct(string $version = 'draft')
     {
