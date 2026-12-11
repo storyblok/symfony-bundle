@@ -4,6 +4,9 @@ includes:
 parameters:
     inferPrivatePropertyTypeFromConstructor: true
     level: 8
+    # Public constructors validate their PHPDoc types (e.g. class-string) at runtime with
+    # webmozart/assert, since callers like the DI extension pass plain strings.
+    treatPhpDocTypesAsCertain: false
     paths:
         - src
         - tests

@@ -21,7 +21,7 @@ use Twig\TwigFilter;
 final class BlockExtension extends AbstractExtension
 {
     public function __construct(
-        private RendererInterface $renderer,
+        private readonly RendererInterface $renderer,
     ) {
     }
 

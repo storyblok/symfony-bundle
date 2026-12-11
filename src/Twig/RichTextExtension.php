@@ -22,7 +22,7 @@ use Twig\TwigFilter;
 final class RichTextExtension extends AbstractExtension
 {
     public function __construct(
-        private EditorBuilderInterface $builder,
+        private readonly EditorBuilderInterface $builder,
     ) {
     }
 
